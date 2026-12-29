@@ -12,7 +12,7 @@
 #define GPIO_MODULE_MISO  10
 #define GPIO_MODULE_BUSY  3    // было GDO2 (unused) — теперь BUSY, обязателен!
 
-#define GPIO_MODULE_RXEN  1
-#define GPIO_MODULE_RST   2
+#define GPIO_MODULE_RXEN  20
+#define GPIO_MODULE_RST   21
 
-#define SX_USE_TCXO 1
+#define SX_USE_TCXO 0

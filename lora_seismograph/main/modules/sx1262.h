@@ -462,6 +462,9 @@ esp_err_t module_init() {
 #if SX_USE_TCXO
     uint8_t tcxo[4] = { 0x02, 0x00, 0x01, 0x40 };   // 1.8 В, 5 мс
     sx1262_cmd(SX_CMD_SET_DIO3_AS_TCXO_CTRL, tcxo, 4);
+    ESP_LOGI(TAG, "use TCXO");
+#else
+    ESP_LOGI(TAG, "not use TCXO");
 #endif
  
     clear_device_errors();
