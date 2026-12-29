@@ -10,7 +10,7 @@
 #define SX_CMD_SET_RX                    0x82
 #define SX_CMD_STOP_TIMER_ON_PREAMBLE    0x9F
 #define SX_CMD_SET_RX_DUTY_CYCLE         0x94
-#define SX_CMD_SET_CAD                   0x88
+#define SX_CMD_SET_CAD                   0xC5
 #define SX_CMD_SET_TX_CONTINUOUS_WAVE    0xD1
 #define SX_CMD_SET_TX_INFINITE_PREAMBLE  0xD2
 #define SX_CMD_SET_REGULATOR_MODE        0x96
