@@ -3,11 +3,14 @@
 #define TASKS_STACK_SIZE (1024 * 8)
 
 #define MODULE_DRIVER "sx1262.h"
-#define IS_TRANSMITTER false
+#define IS_TRANSMITTER true
 
 // ----------- TRANSMITTER
 #define TRIGGER_GPIO 0
-#define AUTO_RESEND_TIME 1000
+#define AUTO_RESEND_TIME 2000
+
+#define DETECTOR_RESET_TIME 200
+#define DETECTOR_DETECTS_MIN 100
 
 // ----------- RECIVER
 #define BUZZER_GPIO 0

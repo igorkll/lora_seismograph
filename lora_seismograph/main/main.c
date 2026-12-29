@@ -81,16 +81,32 @@ static void reciver() {
 
 // ------------------------------ transmitter
 
-static volatile bool triggered = false;
 static bool waitAccept = false;
 static time_t waitAcceptTime = 0;
 
+static volatile bool triggered = false;
+static volatile int triggered_count = 0;
+
+static volatile int detector_counter = 0;
+static volatile time_t last_detect_time = 0;
+
 static void IRAM_ATTR trigger_isr_handler(void *arg) {
-    triggered = true;
+    time_t ctime = get_time();
+    if (ctime - last_detect_time >= DETECTOR_RESET_TIME) detector_counter = 0;
+    last_detect_time = ctime;
+
+    detector_counter++;
+    if (detector_counter >= DETECTOR_DETECTS_MIN) {
+        triggered_count = detector_counter;
+        detector_counter = 0;
+        triggered = true;
+    }
 }
 
 static void transmitter() {
     ESP_LOGI(TAG, "transmitter: started");
+
+    last_detect_time = get_time();
 
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << TRIGGER_GPIO),
@@ -107,7 +123,7 @@ static void transmitter() {
 
         if (triggered || (waitAccept && (ctime - waitAcceptTime > AUTO_RESEND_TIME))) {
             if (triggered) {
-                ESP_LOGI(TAG, "transmitter: triggered");
+                ESP_LOGI(TAG, "transmitter: triggered: %i", triggered_count);
             }
             triggered = false;
 
