@@ -200,6 +200,14 @@ static void sx1262_dump(const char *where) {
              gpio_get_level(GPIO_MODULE_DIO1), gpio_get_level(GPIO_MODULE_BUSY));
 }
  
+// Будит спящий чип фронтом NSS, не дожидаясь BUSY (во сне он всегда высокий)
+static void sx1262_wake(void) {
+    uint8_t wake[2] = { SX_CMD_GET_STATUS, 0x00 };
+    spi_transaction_t t = { .length = 16, .tx_buffer = wake };
+    spi_device_polling_transmit(spi_handle, &t);
+    vTaskDelay(2);
+}
+ 
 // Перебирает варианты генератора и регулятора и печатает, какой запускается.
 // Cold sleep сбрасывает настройки чипа, поэтому пин RESET не нужен.
 static void sx1262_probe(void) {
@@ -215,11 +223,7 @@ static void sx1262_probe(void) {
             uint8_t cold = 0x00;
             sx1262_cmd(SX_CMD_SET_SLEEP, &cold, 1);
             vTaskDelay(2);
-            // будим чип фронтом NSS, не дожидаясь BUSY (во сне он высокий)
-            uint8_t wake[2] = { SX_CMD_GET_STATUS, 0x00 };
-            spi_transaction_t t = { .length = 16, .tx_buffer = wake };
-            spi_device_polling_transmit(spi_handle, &t);
-            vTaskDelay(2);
+            sx1262_wake();
  
             sx1262_set_standby(SX_STDBY_RC);
             sx1262_cmd(SX_CMD_SET_REGULATOR_MODE, &reg, 1);
@@ -441,6 +445,7 @@ esp_err_t module_init() {
     esp_err_t err = init_module_spi();
     if (err != ESP_OK) return err;
  
+    sx1262_wake();   // чип мог остаться в sleep с прошлого запуска
     err = sx1262_wait_busy();
     if (err != ESP_OK) return err;
     sx1262_set_standby(SX_STDBY_RC);
@@ -516,3 +521,4 @@ esp_err_t module_init() {
     module_debug();
     return ESP_OK;
 }
+ 
