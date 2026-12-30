@@ -68,8 +68,6 @@ static void reciver() {
 
                     vTaskDelay(pdMS_TO_TICKS(100));
                     ESP_ERROR_CHECK(module_send(accept_signal, accept_signal_len));
-
-                    vTaskDelay(pdMS_TO_TICKS(100));
                 }
             }
         }
@@ -138,9 +136,7 @@ static void transmitter() {
             triggered = false;
 
             ESP_LOGI(TAG, "transmitter: send trigger signal");
-            vTaskDelay(pdMS_TO_TICKS(100));
             ESP_ERROR_CHECK(module_send(trigger_signal, trigger_signal_len));
-            vTaskDelay(pdMS_TO_TICKS(100));
             module_waitRecive();
             
             waitAccept = true;
