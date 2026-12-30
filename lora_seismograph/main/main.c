@@ -88,8 +88,9 @@ static volatile int triggered_count = 0;
 
 static volatile int detector_counter = 0;
 static volatile time_t last_detect_time = 0;
-static volatile time_t last_triggered_time = 0;
-static volatile bool is_triggered = false;
+
+static bool last_triggered_time_en = false;
+static time_t last_triggered_time = 0;
 
 static void IRAM_ATTR trigger_isr_handler(void *arg) {
     time_t ctime = get_time();
@@ -101,8 +102,6 @@ static void IRAM_ATTR trigger_isr_handler(void *arg) {
         triggered_count = detector_counter;
         detector_counter = 0;
         triggered = true;
-        is_triggered = true;
-        last_triggered_time = last_detect_time;
     }
 }
 
@@ -124,14 +123,17 @@ static void transmitter() {
     while (true) {
         time_t ctime = get_time();
 
-        if (triggered && is_triggered && ctime - last_triggered_time < TRIGGER_TIMEOUT) {
-            ESP_LOGI(TAG, "transmitter: trigger skipped: %i, %i", triggered_count, ctime - last_triggered_time);
+        if (triggered && last_triggered_time_en && ctime - last_triggered_time < TRIGGER_TIMEOUT) {
+            ESP_LOGI(TAG, "transmitter: trigger skipped: %i, %lli", triggered_count, ctime - last_triggered_time);
             triggered = false;
         }
 
         if (triggered || (waitAccept && (ctime - waitAcceptTime > AUTO_RESEND_TIME))) {
             if (triggered) {
                 ESP_LOGI(TAG, "transmitter: triggered: %i", triggered_count);
+
+                last_triggered_time_en = true;
+                last_triggered_time = last_detect_time;
             }
             triggered = false;
 
