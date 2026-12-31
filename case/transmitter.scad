@@ -11,7 +11,14 @@ switch_width = 14.5;
 switch_height = 8.5;
 
 usb_offset = 4;
-usb_offset_two = 10;
+usb_offset_two = 12;
+
+text_size = 3;
+text_depth = 0.8;
+text_usb_offset = -5;
+
+usb_1_text = "зарядка";
+usb_2_text = "сервис";
 
 module usb_c_hole(wall, clearance = 0.3) {
     w = 8.3 + 2*clearance;   // ширина
@@ -54,4 +61,24 @@ difference() {
             usb_c_hole(border_thickness);
         }
     }
+    
+    translate([text_depth, (width / 2) + usb_offset_two, (height - border_thickness - usb_offset) + text_usb_offset])
+        rotate([90, 0, 90 + 180])
+            linear_extrude(height = text_depth + 1)
+                text(
+                    usb_1_text,
+                    size = text_size,
+                    halign = "center",
+                    font = "DejaVu Sans:style=Bold"
+                );
+    
+    translate([text_depth, (width / 2) - usb_offset_two, (height - border_thickness - usb_offset) + text_usb_offset])
+        rotate([90, 0, 90 + 180])
+            linear_extrude(height = text_depth + 1)
+                text(
+                    usb_2_text,
+                    size = text_size,
+                    halign = "center",
+                    font = "DejaVu Sans:style=Bold"
+                );
 }
