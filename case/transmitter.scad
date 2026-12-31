@@ -1,16 +1,17 @@
 $fn = 100;
 
-width = 40;
-height = 40;
+width = 50;
+height = 50;
 lenght = 60;
 
-border_thickness = 4;
-antenna_hole_d = 8;
+border_thickness = 2;
+antenna_hole_d = 11;
 
 switch_width = 14.5;
 switch_height = 8.5;
 
-usb_offset = 3;
+usb_offset = 4;
+usb_offset_two = 10;
 
 module usb_c_hole(wall, clearance = 0.3) {
     w = 8.3 + 2*clearance;   // ширина
@@ -42,7 +43,13 @@ difference() {
         cube([border_thickness + 1, switch_width, switch_height]);
     }
     
-    translate([border_thickness / 2, width / 2, height - border_thickness - usb_offset]) {
+    translate([border_thickness / 2, (width / 2) - usb_offset_two, height - border_thickness - usb_offset]) {
+        rotate([0, 0, 90]) {
+            usb_c_hole(border_thickness);
+        }
+    }
+    
+    translate([border_thickness / 2, (width / 2) + usb_offset_two, height - border_thickness - usb_offset]) {
         rotate([0, 0, 90]) {
             usb_c_hole(border_thickness);
         }
