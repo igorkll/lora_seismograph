@@ -12,15 +12,16 @@ namespace lora_seismograph_setup
 
         const int sensitivity_min = 500;
         const int sensitivity_max = 1;
-        const int sensitivity_default = 60;
+        const int rawvalue_default = 60;
+
+        string[] old_ports;
 
         public Form1()
         {
             InitializeComponent();
-
             update_status();
-
-            set_rawvalue(sensitivity_default);
+            old_ports = SerialPort.GetPortNames();
+            set_rawvalue(rawvalue_default);
         }
 
         private void update_status()
@@ -42,12 +43,12 @@ namespace lora_seismograph_setup
 
         private int get_rawvalue()
         {
-            return (int)Funcs.MapL(sensitivity, changevalue.Minimum, changevalue.Maximum, sensitivity_min, sensitivity_max);
+            return (int)Funcs.MapF(sensitivity, changevalue.Minimum, changevalue.Maximum, sensitivity_min, sensitivity_max);
         }
 
         private void set_rawvalue(int raw_value)
         {
-            sensitivity = (int)(int)Funcs.MapL(raw_value, sensitivity_min, sensitivity_max, changevalue.Minimum, changevalue.Maximum);
+            sensitivity = (int)Funcs.MapF(raw_value, sensitivity_min, sensitivity_max, changevalue.Minimum, changevalue.Maximum);
             changevalue.Value = sensitivity;
             update_status();
         }
@@ -70,21 +71,45 @@ namespace lora_seismograph_setup
                 int eventType = m.WParam.ToInt32();
                 if (eventType == DBT_DEVICEARRIVAL || eventType == DBT_DEVICEREMOVECOMPLETE)
                 {
-                    RefreshPortList();
+                    selectNewPort();
                 }
             }
         }
 
-        private void RefreshPortList()
+        private void selectNewPort()
         {
             string[] ports = SerialPort.GetPortNames();
 
+            if (controled_port == "")
+            {
+                for (int i = ports.Length - 1; i >= 0; i--)
+                {
+                    if (Array.IndexOf(old_ports, ports[i]) < 0)
+                    {
+                        controled_port = ports[i];
+                        update_status();
+                        break;
+                    }
+                }
+            }
+            else if (Array.IndexOf(ports, controled_port) < 0)
+            {
+                controled_port = "";
+                update_status();
+            }
+
+            old_ports = ports;
         }
 
         private void changevalue_Scroll(object sender, EventArgs e)
         {
             sensitivity = (int)changevalue.Value;
             update_status();
+        }
+
+        private void reset_Click(object sender, EventArgs e)
+        {
+            set_rawvalue(rawvalue_default);
         }
     }
 }

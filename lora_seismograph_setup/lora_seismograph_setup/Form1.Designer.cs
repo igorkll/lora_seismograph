@@ -36,6 +36,7 @@
             label3 = new Label();
             rawvalue = new Label();
             status = new Label();
+            reset = new Button();
             ((System.ComponentModel.ISupportInitialize)changevalue).BeginInit();
             SuspendLayout();
             // 
@@ -52,7 +53,7 @@
             // changevalue
             // 
             changevalue.Location = new Point(12, 71);
-            changevalue.Maximum = 1000;
+            changevalue.Maximum = 100;
             changevalue.Name = "changevalue";
             changevalue.Size = new Size(776, 80);
             changevalue.TabIndex = 1;
@@ -124,12 +125,23 @@
             status.TabIndex = 7;
             status.Text = "status";
             // 
+            // reset
+            // 
+            reset.Location = new Point(657, 130);
+            reset.Name = "reset";
+            reset.Size = new Size(131, 40);
+            reset.TabIndex = 8;
+            reset.Text = "Reset";
+            reset.UseVisualStyleBackColor = true;
+            reset.Click += reset_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(12F, 30F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.WindowFrame;
             ClientSize = new Size(800, 450);
+            Controls.Add(reset);
             Controls.Add(status);
             Controls.Add(rawvalue);
             Controls.Add(label3);
@@ -156,5 +168,6 @@
         private Label label3;
         private Label rawvalue;
         private Label status;
+        private Button reset;
     }
 }
