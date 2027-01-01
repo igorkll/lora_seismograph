@@ -2,6 +2,8 @@ using System;
 using System.IO.Ports;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Management;
+using System.Text.RegularExpressions;
 
 namespace lora_seismograph_setup
 {
@@ -18,21 +20,52 @@ namespace lora_seismograph_setup
 
         string[] old_ports;
 
-        private readonly System.Windows.Forms.Timer _portCheckTimer = new() { Interval = 300 };
+
+        private readonly System.Windows.Forms.Timer portCheckTimer = new() { Interval = 300 };
+        private readonly System.Windows.Forms.Timer pollTimer = new() { Interval = 1000 };
 
 
         public Form1()
         {
             InitializeComponent();
             update_status();
-            old_ports = SerialPort.GetPortNames();
+            old_ports = GetRealPortNames();
             set_rawvalue(rawvalue_default);
 
-            _portCheckTimer.Tick += (s, e) =>
+            portCheckTimer.Tick += (s, e) =>
             {
-                _portCheckTimer.Stop();
+                portCheckTimer.Stop();
                 selectNewPort();
             };
+
+            pollTimer.Tick += (s, e) =>
+            {
+                if (controled_port != "")
+                {
+                    bool alive = true;
+
+                    if (controled_port_obj != null)
+                    {
+                        try
+                        {
+                            _ = controled_port_obj.BytesToRead;
+                        }
+                        catch (Exception ex)
+                        {
+                            alive = false;
+                        }
+                    }
+
+                    if (!alive)
+                    {
+                        close_port();
+                        controled_port = "";
+                        update_status();
+                    }
+                    return;
+                }
+            };
+            pollTimer.Start();
         }
 
         private void update_status()
@@ -111,8 +144,8 @@ namespace lora_seismograph_setup
                     eventType == DBT_DEVICEARRIVAL ||
                     eventType == DBT_DEVICEREMOVECOMPLETE)
                 {
-                    _portCheckTimer.Stop();
-                    _portCheckTimer.Start();
+                    portCheckTimer.Stop();
+                    portCheckTimer.Start();
                 }
             }
         }
@@ -186,7 +219,7 @@ namespace lora_seismograph_setup
 
         private void selectNewPort()
         {
-            string[] ports = SerialPort.GetPortNames();
+            string[] ports = GetRealPortNames();
 
             if (controled_port == "")
             {
@@ -221,6 +254,34 @@ namespace lora_seismograph_setup
         {
             set_rawvalue(rawvalue_default);
             WriteDataToDevice();
+        }
+
+        private static readonly Regex ComNameRegex = new(@"\((COM\d+)\)", RegexOptions.Compiled);
+
+        private string[] GetRealPortNames()
+        {
+            var result = new List<string>();
+            try
+            {
+                using var searcher = new ManagementObjectSearcher(
+                    "SELECT Name FROM Win32_PnPEntity WHERE PNPClass = 'Ports'");
+
+                foreach (ManagementObject obj in searcher.Get())
+                {
+                    string name = obj["Name"]?.ToString();
+                    if (string.IsNullOrEmpty(name)) continue;
+
+                    var m = ComNameRegex.Match(name);
+                    if (m.Success)
+                        result.Add(m.Groups[1].Value); // "COM5"
+                }
+            }
+            catch (Exception ex)
+            {
+                // WMI может быть недоступен — логируй, но не роняй приложение
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+            return result.ToArray();
         }
     }
 }
