@@ -8,11 +8,13 @@ namespace lora_seismograph_setup
     public partial class Form1 : Form
     {
         string controled_port = "";
+        SerialPort? controled_port_obj = null;
         int sensitivity = 0;
 
         const int sensitivity_min = 500;
         const int sensitivity_max = 1;
         const int rawvalue_default = 60;
+        const string find_str = "detector_detects_min: ";
 
         string[] old_ports;
 
@@ -55,7 +57,29 @@ namespace lora_seismograph_setup
 
         private void button1_Click(object sender, EventArgs e)
         {
+            WriteDataToDevice();
+        }
 
+        private void WriteDataToDevice()
+        {
+            if (controled_port_obj == null || !controled_port_obj.IsOpen)
+            {
+                MessageBox.Show("Device not connected");
+                return;
+            }
+
+            try
+            {
+                controled_port_obj.WriteLine(get_rawvalue().ToString());
+            }
+            catch (TimeoutException)
+            {
+                MessageBox.Show("Write timeout");
+            }
+            catch (IOException ex)
+            {
+                MessageBox.Show($"IO Error: {ex.Message}");
+            }
         }
 
         private const int WM_DEVICECHANGE = 0x0219;
@@ -73,6 +97,59 @@ namespace lora_seismograph_setup
                 {
                     selectNewPort();
                 }
+            }
+        }
+
+        private void open_port()
+        {
+            if (controled_port_obj != null && controled_port_obj.IsOpen) return;
+
+            controled_port_obj = new SerialPort
+            {
+                PortName = controled_port,
+                BaudRate = 9600,
+                Parity = Parity.None,
+                DataBits = 8,
+                StopBits = StopBits.One,
+                Handshake = Handshake.None,
+                ReadTimeout = 50,
+                WriteTimeout = 50,
+                NewLine = "\n"
+            };
+
+            controled_port_obj.DataReceived += SerialPort_DataReceived;
+            controled_port_obj.Open();
+        }
+
+        private void close_port()
+        {
+            if (controled_port_obj == null) return;
+            if (controled_port_obj.IsOpen) controled_port_obj.Close();
+            controled_port_obj = null;
+        }
+
+        private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
+        {
+            var sp = (SerialPort)sender;
+
+            try
+            {
+                string data = sp.ReadExisting();
+
+                int i = data.IndexOf(find_str);
+                if (i >= 0)
+                {
+                    i += find_str.Length;
+                    int end = data.IndexOfAny(new[] { '\r', '\n' }, i);
+                    string num = (end >= 0 ? data.Substring(i, end - i) : data.Substring(i)).Trim();
+                    if (int.TryParse(num, out int value))
+                    {
+                        BeginInvoke(new Action(() => { set_rawvalue(value); }));
+                    }
+                }
+            }
+            catch (IOException)
+            {
             }
         }
 
