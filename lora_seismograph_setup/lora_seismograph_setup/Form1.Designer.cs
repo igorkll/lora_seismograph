@@ -52,10 +52,11 @@
             // changevalue
             // 
             changevalue.Location = new Point(12, 71);
-            changevalue.Maximum = 100;
+            changevalue.Maximum = 1000;
             changevalue.Name = "changevalue";
             changevalue.Size = new Size(776, 80);
             changevalue.TabIndex = 1;
+            changevalue.Scroll += changevalue_Scroll;
             // 
             // label1
             // 
