@@ -37,6 +37,8 @@
             rawvalue = new Label();
             status = new Label();
             reset = new Button();
+            label4 = new Label();
+            label5 = new Label();
             ((System.ComponentModel.ISupportInitialize)changevalue).BeginInit();
             SuspendLayout();
             // 
@@ -135,12 +137,36 @@
             reset.UseVisualStyleBackColor = true;
             reset.Click += reset_Click;
             // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Font = new Font("Segoe UI", 11.1428576F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label4.ForeColor = SystemColors.Control;
+            label4.Location = new Point(707, 114);
+            label4.Name = "label4";
+            label4.Size = new Size(81, 37);
+            label4.TabIndex = 9;
+            label4.Text = "HIGH";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI", 11.1428576F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label5.ForeColor = SystemColors.Control;
+            label5.Location = new Point(12, 114);
+            label5.Name = "label5";
+            label5.Size = new Size(73, 37);
+            label5.TabIndex = 10;
+            label5.Text = "LOW";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(12F, 30F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.WindowFrame;
             ClientSize = new Size(800, 450);
+            Controls.Add(label5);
+            Controls.Add(label4);
             Controls.Add(reset);
             Controls.Add(status);
             Controls.Add(rawvalue);
@@ -170,5 +196,7 @@
         private Label rawvalue;
         private Label status;
         private Button reset;
+        private Label label4;
+        private Label label5;
     }
 }
