@@ -53,7 +53,7 @@
             // changevalue
             // 
             changevalue.Location = new Point(12, 71);
-            changevalue.Maximum = 100;
+            changevalue.Maximum = 10000;
             changevalue.Name = "changevalue";
             changevalue.Size = new Size(776, 80);
             changevalue.TabIndex = 1;
@@ -75,7 +75,7 @@
             currentvalue.AutoSize = true;
             currentvalue.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
             currentvalue.ForeColor = SystemColors.Control;
-            currentvalue.Location = new Point(352, 130);
+            currentvalue.Location = new Point(352, 154);
             currentvalue.Name = "currentvalue";
             currentvalue.Size = new Size(42, 50);
             currentvalue.TabIndex = 3;
@@ -86,7 +86,7 @@
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
             label2.ForeColor = SystemColors.Control;
-            label2.Location = new Point(12, 130);
+            label2.Location = new Point(12, 154);
             label2.Name = "label2";
             label2.Size = new Size(334, 50);
             label2.TabIndex = 4;
@@ -97,7 +97,7 @@
             label3.AutoSize = true;
             label3.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
             label3.ForeColor = SystemColors.Control;
-            label3.Location = new Point(12, 180);
+            label3.Location = new Point(12, 204);
             label3.Name = "label3";
             label3.Size = new Size(328, 50);
             label3.TabIndex = 5;
@@ -108,7 +108,7 @@
             rawvalue.AutoSize = true;
             rawvalue.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
             rawvalue.ForeColor = SystemColors.Control;
-            rawvalue.Location = new Point(352, 180);
+            rawvalue.Location = new Point(352, 204);
             rawvalue.Name = "rawvalue";
             rawvalue.Size = new Size(42, 50);
             rawvalue.TabIndex = 6;
@@ -119,7 +119,7 @@
             status.AutoSize = true;
             status.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
             status.ForeColor = SystemColors.Control;
-            status.Location = new Point(18, 270);
+            status.Location = new Point(12, 291);
             status.Name = "status";
             status.Size = new Size(120, 50);
             status.TabIndex = 7;
@@ -127,7 +127,7 @@
             // 
             // reset
             // 
-            reset.Location = new Point(657, 130);
+            reset.Location = new Point(657, 154);
             reset.Name = "reset";
             reset.Size = new Size(131, 40);
             reset.TabIndex = 8;
@@ -152,6 +152,7 @@
             Controls.Add(write);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             Name = "Form1";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Lora seismograph setup";
             ((System.ComponentModel.ISupportInitialize)changevalue).EndInit();
             ResumeLayout(false);

@@ -11,12 +11,15 @@ namespace lora_seismograph_setup
         SerialPort? controled_port_obj = null;
         int sensitivity = 0;
 
-        const int sensitivity_min = 500;
+        const int sensitivity_min = 5000;
         const int sensitivity_max = 1;
         const int rawvalue_default = 60;
         const string find_str = "detector_detects_min: ";
 
         string[] old_ports;
+
+        private readonly System.Windows.Forms.Timer _portCheckTimer = new() { Interval = 300 };
+
 
         public Form1()
         {
@@ -24,6 +27,12 @@ namespace lora_seismograph_setup
             update_status();
             old_ports = SerialPort.GetPortNames();
             set_rawvalue(rawvalue_default);
+
+            _portCheckTimer.Tick += (s, e) =>
+            {
+                _portCheckTimer.Stop();
+                selectNewPort();
+            };
         }
 
         private void update_status()
@@ -87,6 +96,7 @@ namespace lora_seismograph_setup
         }
 
         private const int WM_DEVICECHANGE = 0x0219;
+        private const int DBT_DEVNODES_CHANGED = 0x0007;
         private const int DBT_DEVICEARRIVAL = 0x8000;
         private const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
 
@@ -97,9 +107,12 @@ namespace lora_seismograph_setup
             if (m.Msg == WM_DEVICECHANGE)
             {
                 int eventType = m.WParam.ToInt32();
-                if (eventType == DBT_DEVICEARRIVAL || eventType == DBT_DEVICEREMOVECOMPLETE)
+                if (eventType == DBT_DEVNODES_CHANGED ||
+                    eventType == DBT_DEVICEARRIVAL ||
+                    eventType == DBT_DEVICEREMOVECOMPLETE)
                 {
-                    selectNewPort();
+                    _portCheckTimer.Stop();
+                    _portCheckTimer.Start();
                 }
             }
         }
@@ -128,7 +141,14 @@ namespace lora_seismograph_setup
         private void close_port()
         {
             if (controled_port_obj == null) return;
-            if (controled_port_obj.IsOpen) controled_port_obj.Close();
+            try
+            {
+                if (controled_port_obj.IsOpen)
+                    controled_port_obj.Close();
+            }
+            catch (Exception ex)
+            {
+            }
             controled_port_obj = null;
         }
 
