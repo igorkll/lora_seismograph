@@ -108,8 +108,8 @@ static void IRAM_ATTR trigger_isr_handler(void *arg) {
 }
 
 static void write_detector_detects_min(int detector_detects_min) {
-    nvs_handle_t handle;
-    esp_err_t err = nvs_open("storage", NVS_READWRITE, &handle);
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("storage", NVS_READWRITE, &nvs_handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "Error (%s) opening NVS handle!", esp_err_to_name(err));
         return;
@@ -120,19 +120,20 @@ static void write_detector_detects_min(int detector_detects_min) {
         ESP_LOGE(TAG, "Failed to write detector_detects_min!");
     }
 
-    nvs_close(handle);
+    nvs_close(nvs_handle);
 }
 
 static int read_detector_detects_min() {
-    nvs_handle_t handle;
-    esp_err_t err = nvs_open("storage", NVS_READ, &handle);
+    int32_t readed = DETECTOR_DETECTS_MIN;
+
+    nvs_handle_t nvs_handle;
+    esp_err_t err = nvs_open("storage", NVS_READONLY, &nvs_handle);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Error (%s) opening NVS handle!", esp_err_to_name(err));
-        return;
+        ESP_LOGW(TAG, "Error (%s) opening NVS handle", esp_err_to_name(err));
+        return readed;
     }
 
-    int32_t readed = DETECTOR_DETECTS_MIN;
-    err = nvs_get_i32(my_handle, "counter", &readed);
+    err = nvs_get_i32(nvs_handle, "counter", &readed);
     switch (err) {
         case ESP_OK:
             ESP_LOGI(TAG, "Read counter = %" PRId32, readed);
@@ -144,7 +145,7 @@ static int read_detector_detects_min() {
             ESP_LOGE(TAG, "Error (%s) reading!", esp_err_to_name(err));
     }
 
-    nvs_close(handle);
+    nvs_close(nvs_handle);
 
     return readed;
 }
