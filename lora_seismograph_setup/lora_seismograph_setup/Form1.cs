@@ -121,21 +121,28 @@ namespace lora_seismograph_setup
         {
             if (controled_port_obj != null && controled_port_obj.IsOpen) return;
 
-            controled_port_obj = new SerialPort
+            try
             {
-                PortName = controled_port,
-                BaudRate = 9600,
-                Parity = Parity.None,
-                DataBits = 8,
-                StopBits = StopBits.One,
-                Handshake = Handshake.None,
-                ReadTimeout = 50,
-                WriteTimeout = 50,
-                NewLine = "\n"
-            };
+                controled_port_obj = new SerialPort
+                {
+                    PortName = controled_port,
+                    BaudRate = 9600,
+                    Parity = Parity.None,
+                    DataBits = 8,
+                    StopBits = StopBits.One,
+                    Handshake = Handshake.None,
+                    ReadTimeout = 50,
+                    WriteTimeout = 50,
+                    NewLine = "\n"
+                };
 
-            controled_port_obj.DataReceived += SerialPort_DataReceived;
-            controled_port_obj.Open();
+                controled_port_obj.DataReceived += SerialPort_DataReceived;
+                controled_port_obj.Open();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to open port", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void close_port()
