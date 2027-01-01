@@ -1,6 +1,9 @@
 #include "main.h"
 #include <nvs_flash.h>
 #include <nvs.h>
+#include <esp_vfs_dev.h>
+#include <driver/usb_serial_jtag.h>
+#include <driver/usb_serial_jtag_vfs.h>
 #include "modules/anymodule.h"
 
 static const char* TAG = "lora_seismograph";
@@ -115,9 +118,18 @@ static void write_detector_detects_min(int detector_detects_min) {
         return;
     }
 
-    err = nvs_set_i32(nvs_handle, "detector_detects_min", detector_detects_min);
+    err = nvs_set_i32(nvs_handle, "ddm", detector_detects_min);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to write detector_detects_min!");
+        ESP_LOGE(TAG, "nvs_set_i32 failed: %s (0x%x)", esp_err_to_name(err), err);
+        nvs_close(nvs_handle);
+        return;
+    }
+
+    err = nvs_commit(nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to commit detector_detects_min!");
+    } else {
+        ESP_LOGI(TAG, "detector_detects_min = %d saved", detector_detects_min);
     }
 
     nvs_close(nvs_handle);
@@ -133,7 +145,7 @@ static int read_detector_detects_min() {
         return readed;
     }
 
-    err = nvs_get_i32(nvs_handle, "counter", &readed);
+    err = nvs_get_i32(nvs_handle, "ddm", &readed);
     switch (err) {
         case ESP_OK:
             ESP_LOGI(TAG, "Read counter = %" PRId32, readed);
@@ -150,8 +162,33 @@ static int read_detector_detects_min() {
     return readed;
 }
 
+static void read_value_with_timeout() {
+    char line[32];
+    int pos = 0;
+    TickType_t timeout_ticks = pdMS_TO_TICKS(10);
+
+    while (pos < sizeof(line) - 1) {
+        uint8_t c;
+        int n = usb_serial_jtag_read_bytes(&c, 1, timeout_ticks);
+        if (n <= 0 || c == '\n') {
+            break;
+        }
+        line[pos++] = (char)c;
+    }
+    line[pos] = '\0';
+
+    if (pos > 0) {
+        detector_detects_min = strtol(line, NULL, 10);
+        write_detector_detects_min(detector_detects_min);
+    }
+}
+
 static void transmitter() {
     ESP_LOGI(TAG, "transmitter: started");
+
+    usb_serial_jtag_driver_config_t cfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    usb_serial_jtag_driver_install(&cfg);
+    usb_serial_jtag_vfs_use_driver();
 
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -217,6 +254,8 @@ static void transmitter() {
                 }
             }
         }
+
+        read_value_with_timeout();
 
         vTaskDelay(pdMS_TO_TICKS(100));
     }
