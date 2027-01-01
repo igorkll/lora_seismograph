@@ -64,7 +64,7 @@ namespace lora_seismograph_setup
         {
             if (controled_port_obj == null || !controled_port_obj.IsOpen)
             {
-                MessageBox.Show("Device not connected");
+                MessageBox.Show("Device not connected", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -74,12 +74,16 @@ namespace lora_seismograph_setup
             }
             catch (TimeoutException)
             {
-                MessageBox.Show("Write timeout");
+                MessageBox.Show("Write timeout", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
             catch (IOException ex)
             {
-                MessageBox.Show($"IO Error: {ex.Message}");
+                MessageBox.Show($"IO Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            MessageBox.Show($"Data writed to device", "Error", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private const int WM_DEVICECHANGE = 0x0219;
@@ -165,6 +169,7 @@ namespace lora_seismograph_setup
                     {
                         controled_port = ports[i];
                         update_status();
+                        open_port();
                         break;
                     }
                 }
@@ -173,6 +178,7 @@ namespace lora_seismograph_setup
             {
                 controled_port = "";
                 update_status();
+                close_port();
             }
 
             old_ports = ports;
@@ -187,6 +193,7 @@ namespace lora_seismograph_setup
         private void reset_Click(object sender, EventArgs e)
         {
             set_rawvalue(rawvalue_default);
+            WriteDataToDevice();
         }
     }
 }
