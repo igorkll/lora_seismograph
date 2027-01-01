@@ -1,4 +1,6 @@
 #include "main.h"
+#include <nvs_flash.h>
+#include <nvs.h>
 #include "modules/anymodule.h"
 
 static const char* TAG = "lora_seismograph";
@@ -90,21 +92,75 @@ static volatile time_t last_detect_time = 0;
 static bool last_triggered_time_en = false;
 static time_t last_triggered_time = 0;
 
+int detector_detects_min;
+
 static void IRAM_ATTR trigger_isr_handler(void *arg) {
     time_t ctime = get_time();
     if (ctime - last_detect_time >= DETECTOR_RESET_TIME) detector_counter = 0;
     last_detect_time = ctime;
 
     detector_counter++;
-    if (detector_counter >= DETECTOR_DETECTS_MIN) {
+    if (detector_counter >= detector_detects_min) {
         triggered_count = detector_counter;
         detector_counter = 0;
         triggered = true;
     }
 }
 
+static void write_detector_detects_min(int detector_detects_min) {
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open("storage", NVS_READWRITE, &handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error (%s) opening NVS handle!", esp_err_to_name(err));
+        return;
+    }
+
+    err = nvs_set_i32(nvs_handle, "detector_detects_min", detector_detects_min);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to write detector_detects_min!");
+    }
+
+    nvs_close(handle);
+}
+
+static int read_detector_detects_min() {
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open("storage", NVS_READ, &handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error (%s) opening NVS handle!", esp_err_to_name(err));
+        return;
+    }
+
+    int32_t readed = DETECTOR_DETECTS_MIN;
+    err = nvs_get_i32(my_handle, "counter", &readed);
+    switch (err) {
+        case ESP_OK:
+            ESP_LOGI(TAG, "Read counter = %" PRId32, readed);
+            break;
+        case ESP_ERR_NVS_NOT_FOUND:
+            ESP_LOGW(TAG, "The value is not initialized yet!");
+            break;
+        default:
+            ESP_LOGE(TAG, "Error (%s) reading!", esp_err_to_name(err));
+    }
+
+    nvs_close(handle);
+
+    return readed;
+}
+
 static void transmitter() {
     ESP_LOGI(TAG, "transmitter: started");
+
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+
+    detector_detects_min = read_detector_detects_min();
+    ESP_LOGI(TAG, "detector_detects_min: %i", detector_detects_min);
 
     last_detect_time = get_time();
 
