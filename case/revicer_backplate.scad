@@ -1,7 +1,7 @@
 width = 40;
 height = 40;
 
-border_gap = 0.15;
+border_gap = 0.3;
 
 thickness = 2;
 border_thickness = 2 + border_gap;
