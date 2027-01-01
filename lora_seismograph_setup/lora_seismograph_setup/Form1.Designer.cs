@@ -35,6 +35,7 @@
             label2 = new Label();
             label3 = new Label();
             rawvalue = new Label();
+            status = new Label();
             ((System.ComponentModel.ISupportInitialize)changevalue).BeginInit();
             SuspendLayout();
             // 
@@ -111,12 +112,24 @@
             rawvalue.TabIndex = 6;
             rawvalue.Text = "0";
             // 
+            // status
+            // 
+            status.AutoSize = true;
+            status.Font = new Font("Segoe UI", 15.8571434F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            status.ForeColor = SystemColors.Control;
+            status.Location = new Point(18, 270);
+            status.Name = "status";
+            status.Size = new Size(120, 50);
+            status.TabIndex = 7;
+            status.Text = "status";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(12F, 30F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.WindowFrame;
             ClientSize = new Size(800, 450);
+            Controls.Add(status);
             Controls.Add(rawvalue);
             Controls.Add(label3);
             Controls.Add(label2);
@@ -141,5 +154,6 @@
         private Label label2;
         private Label label3;
         private Label rawvalue;
+        private Label status;
     }
 }
